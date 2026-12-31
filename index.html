@@ -76,14 +76,23 @@ nav button,#tools button,#cheer button,.board .copy{border:2px solid var(--ink);
 nav button[aria-pressed=true]{background:var(--leaf);color:#fff6da}
 #cheer{border:3px solid var(--ink);box-shadow:inset 0 0 0 3px #e7a04a,0 6px 20px #0008}
 main h1{font-family:"IM Fell English SC",Palatino,Georgia,serif;font-weight:400;text-transform:none;letter-spacing:.05em;font-size:min(calc(var(--ph) * .54),5.6cqw);line-height:1.05;color:#fff6dc;text-shadow:0 2px 1px #46281a,0 0 6px #46281a99}
+main{position:relative}
+#zoom{position:absolute;z-index:3;width:36px;height:36px;padding:0;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:10px;background:#fff6daee;color:var(--ink)}
+#zoom svg{pointer-events:none}
+@media(pointer:coarse),(max-width:800px){#zoom{display:flex}}
+body.full{background:#1c120b}
+body.full main h1,body.full #dock{display:none}
+body.full main{margin:0}
+body.full #stage{justify-content:center;overflow:hidden}
+body.full #stage .board{width:min(100cqw,100cqh * 1.949)}
 </style></head><body>
 <main>
 <h1><span>Enchanted Ivy sticker book</span></h1>
-<div id="stage"><div class="board" id="garden"><img alt="Greenhouse garden"></div>
+<button id="zoom" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><div id="stage"><div class="board" id="garden"><img alt="Greenhouse garden"></div>
 <div class="board" id="shelf"><img alt="Shelves with framed spaces"></div></div>
 </main>
 <div id="dock">
-<nav><button data-s="a">Garden critters</button><button data-s="b">Shelf treasures</button><button id="back">Return to tray</button><button id="zoom" aria-pressed="false">See whole picture</button></nav>
+<nav><button data-s="a">Garden critters</button><button data-s="b">Shelf treasures</button><button id="back">Return to tray</button></nav>
 <div id="tray"></div>
 <div id="foot"><span id="tools"><button data-tool="smaller">Smaller</button><button data-tool="bigger">Bigger</button><button data-tool="flip">Flip</button></span><span id="hint" aria-live="polite"></span><button id="reset">Start over</button></div>
 </div>
@@ -130,6 +139,14 @@ function cheer(set){
   const dx=Math.random()*160-80;
   e.animate([{transform:'translate(0,0) rotate(-12deg)',opacity:0},{opacity:1,offset:.15},{transform:`translate(${dx}px,-55vh) rotate(14deg)`,opacity:1,offset:.6},{transform:`translate(${-dx}px,-110vh) rotate(-12deg)`,opacity:0}],
    {duration:2600+Math.random()*1800,delay:Math.random()*900,easing:'ease-in-out',fill:'backwards'}).onfinish=()=>e.remove()}}
+function spot(){const b=tab==='a'?garden:shelf,z=$('#zoom');z.style.top=b.offsetTop+6+'px';z.style.left=b.offsetLeft+6+'px'}
+function full(on){
+ document.body.classList.toggle('full',on);$('#zoom').setAttribute('aria-pressed',on);$('#zoom').setAttribute('aria-label',on?'Exit full screen':'Full screen');
+ if(on)document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});
+ else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ requestAnimationFrame(spot)}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
+const watch=new ResizeObserver(()=>requestAnimationFrame(spot));[garden,shelf,$('main')].forEach(e=>watch.observe(e));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){canSave=false}}
 function make(set,id){const b=document.createElement('button');b.className='st'+(sel&&sel.set===set&&sel.id===id?' sel':'');
  b.dataset.set=set;b.dataset.id=id;b.setAttribute('aria-label',(set==='a'?'Garden':'Shelf')+' sticker '+(id+1));
@@ -144,7 +161,7 @@ function render(){
  tray.scrollLeft=left;
  document.querySelectorAll('[data-s]').forEach(b=>{const s=b.dataset.s;b.setAttribute('aria-pressed',s===tab);
   b.textContent=(s==='a'?'Garden critters ':'Shelf treasures ')+Object.keys(state[s]).length+'/'+D[s].length});
- shelf.classList.toggle('picking',!!sel&&sel.set==='b');
+ shelf.classList.toggle('picking',!!sel&&sel.set==='b');requestAnimationFrame(spot);
  $('#back').hidden=!(sel&&sel.id in state[sel.set]);
  const editing=!!sel&&sel.set==='a'&&sel.id in state.a;$('#tools').hidden=!editing;$('#hint').hidden=editing;
  $('#hint').textContent=!canSave?'This browser is blocking saving.':sel?(sel.set==='a'?'Tap a spot in the garden.':'Tap a frame.'):'Drag a sticker, or tap it and then tap a spot.';
@@ -180,7 +197,7 @@ addEventListener('click',e=>{
   if(t.dataset.tool==='flip')f=f?0:1;else z=Math.min(2.6,Math.max(.6,z+(t.dataset.tool==='bigger'?.2:-.2)));
   state.a[sel.id]=[x,y,z,f];save()}
  else if(t.id==='back'){delete state[sel.set][sel.id];sel=null;save()}
- else if(t.id==='zoom'){const fit=document.body.classList.toggle('fit');t.setAttribute('aria-pressed',fit);t.textContent=fit?'Zoom in':'See whole picture';return}
+ else if(t.id==='zoom'){full(!document.body.classList.contains('full'));return}
  else if(t.id==='reset'){if(t.dataset.ok){state={a:{},b:{}};sel=null;save();t.dataset.ok='';t.textContent='Start over'}
   else{t.dataset.ok=1;t.textContent='Tap again to clear all';setTimeout(()=>{t.dataset.ok='';t.textContent='Start over'},3000);return}}
  else if(b){const p={set:b.dataset.set,id:+b.dataset.id},key=p.set+p.id,now=Date.now();
