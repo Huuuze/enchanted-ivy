@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Enchanted Ivy sticker book</title>
 <meta name="claude:search" content="A sticker book in an ivy greenhouse. Drag or tap butterflies and caterpillars into the garden and treasures into framed shelves, then copy the finished picture. Placements are remembered in the browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;800&family=IM+Fell+English+SC&display=swap">
 <style>
 :root{--wood:#5a3018;--plaster:#f3dfae;--leaf:#2f6b3a;--ink:#2b1a0e}
 *{box-sizing:border-box}
@@ -63,6 +64,18 @@ html,body{overscroll-behavior:none}
 :root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:var(--wood)}
 html{height:100%}body{height:100%}
 #dock{padding-bottom:6px}
+:root{--wood:#8fc4b8;--plaster:#f6e7bd;--leaf:#4f6b32;--ink:#46281a}
+body{font-family:Grandstander,"Trebuchet MS",sans-serif;background:linear-gradient(#74b3ab,#b9dac4 55%,#e9e0b4)}
+button{font-family:inherit}
+main h1{font-family:Grandstander,"Trebuchet MS",sans-serif;font-style:normal;font-weight:800;text-transform:uppercase;color:#fff3cf;text-shadow:-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),0 3px var(--ink),2px 3px var(--ink),-2px 3px var(--ink);background:repeating-linear-gradient(#0000 0 11px,#7a3b1422 11px 13px),linear-gradient(#e7a04a,#c96f2e);border:3px solid var(--ink);border-radius:18px 8px 20px 10px;box-shadow:inset 0 0 0 3px #f4c374,0 4px 0 #46281a66}
+main h1::before,main h1::after{color:var(--leaf);font-size:2em;text-shadow:0 2px 0 #c9d67a}
+main h1 span::before,main h1 span::after{color:#ffe07a}
+.board{box-shadow:0 0 0 3px var(--ink)}
+#dock{background:var(--plaster);border-top:3px solid var(--ink);box-shadow:inset 0 4px 0 var(--leaf)}
+nav button,#tools button,#cheer button,.board .copy{border:2px solid var(--ink);border-radius:12px 8px 12px 8px;background:#fff6da;color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+nav button[aria-pressed=true]{background:var(--leaf);color:#fff6da}
+#cheer{border:3px solid var(--ink);box-shadow:inset 0 0 0 3px #e7a04a,0 6px 20px #0008}
+main h1{font-family:"IM Fell English SC",Palatino,Georgia,serif;font-weight:400;text-transform:none;letter-spacing:.05em;font-size:min(calc(var(--ph) * .54),5.6cqw);line-height:1.05;color:#fff6dc;text-shadow:0 2px 1px #46281a,0 0 6px #46281a99}
 </style></head><body>
 <main>
 <h1><span>Enchanted Ivy sticker book</span></h1>
