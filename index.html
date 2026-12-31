@@ -101,6 +101,8 @@ let state={a:{},b:{}},canSave=true,tab='a',sel=null,drag=null;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a&&s.b)state=s}catch(e){}
 const $=q=>document.querySelector(q),garden=$('#garden'),shelf=$('#shelf'),tray=$('#tray');
 garden.firstChild.src=D.garden;shelf.firstChild.src=D.shelf;
+/* iOS only sends taps to the page from elements that look clickable */
+garden.onclick=shelf.onclick=()=>{};garden.style.cursor=shelf.style.cursor='pointer';
 const slots=SLOTS.map(([x,y,w,h],i)=>{const d=document.createElement('div');d.className='slot';d.dataset.i=i;
  Object.assign(d.style,{left:x/15.28+'%',top:y/7.84+'%',width:w/15.28+'%',height:h/7.84+'%'});shelf.append(d);return d});
 for(const board of [garden,shelf]){const c=document.createElement('button');c.className='copy';c.textContent='⧉ Copy';c.title='Copy this picture with its stickers';board.append(c)}
